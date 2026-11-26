@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2a43">
+<title>Frost Budget — Anggaran Rumah Tangga Keluarga Frost</title>
+<meta name="description" content="Frost Budget: situs anggaran rumah tangga. Lacak pemasukan, pengeluaran, anggaran per kategori, dan tabungan keluarga — semua tersimpan di perangkat Anda.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">❄</span>
+    <div>
+      <strong class="brand-name">Frost Budget</strong>
+      <span class="brand-sub">Anggaran rumah tangga Keluarga Frost</span>
+    </div>
+  </div>
+  <nav class="main-nav" aria-label="Navigasi utama">
+    <a href="#/dashboard" data-route="dashboard">Dasbor</a>
+    <a href="#/transactions" data-route="transactions">Transaksi</a>
+    <a href="#/budgets" data-route="budgets">Anggaran</a>
+    <a href="#/goals" data-route="goals">Tabungan</a>
+  </nav>
+</header>
+<main id="app" class="page" aria-live="polite"></main>
+<footer class="site-footer">
+  <p>Frost Budget dibuat untuk keluarga Indonesia: semua angka tersimpan di perangkat Anda (localStorage), tidak ada akun, tidak ada data yang dikirim ke mana pun.</p>
+  <p>Bulan berjalan: <strong>November 2026</strong> · Mata uang: Rupiah (Rp).</p>
+</footer>
+<script type="module" src="budget-app.js"></script>
+</body>
+</html>
