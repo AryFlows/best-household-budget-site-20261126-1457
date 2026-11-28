@@ -3,6 +3,48 @@
 
 import { CATEGORIES, formatRupiah } from "./budget-data.js";
 
+// Short rupiah for chart labels: 12500000 -> "Rp 12,5 jt", 385000 -> "Rp 385 rb".
+export function formatShort(amount) {
+  if (amount >= 1000000) {
+    const jt = amount / 1000000;
+    const text = Number.isInteger(jt) ? String(jt) : jt.toFixed(1).replace(".", ",");
+    return "Rp " + text + " jt";
+  }
+  return "Rp " + Math.round(amount / 1000) + " rb";
+}
+
+// Six-month trend: paired income/expense bars per month plus a balance line.
+// The line is the story — surplus climbing from Rp 3,4 jt to Rp 4,2 jt.
+export function monthlyTrendChart(history) {
+  const width = 660;
+  const height = 240;
+  const max = Math.max(...history.map((h) => h.income), 1);
+  const baseY = height - 30;
+  const plotH = 168;
+  const slotW = width / history.length;
+  const barW = 26;
+  let linePoints = "";
+  const bars = history.map((h, i) => {
+    const cx = slotW * i + slotW / 2;
+    const incH = Math.max(3, Math.round((h.income / max) * plotH));
+    const expH = Math.max(3, Math.round((h.expenses / max) * plotH));
+    const bal = h.income - h.expenses;
+    const balY = baseY - Math.round((bal / max) * plotH);
+    linePoints += (i === 0 ? "M " : " L ") + cx.toFixed(1) + " " + balY;
+    return `<rect x="${(cx - barW - 3).toFixed(1)}" y="${baseY - incH}" width="${barW}" height="${incH}" rx="4" fill="#0f2a43"><title>${h.month} pemasukan: ${formatRupiah(h.income)}</title></rect>` +
+      `<rect x="${(cx + 3).toFixed(1)}" y="${baseY - expH}" width="${barW}" height="${expH}" rx="4" fill="#c96a4a"><title>${h.month} pengeluaran: ${formatRupiah(h.expenses)}</title></rect>` +
+      `<circle cx="${cx.toFixed(1)}" cy="${balY}" r="4.5" fill="#0e7c7b" stroke="#ffffff" stroke-width="2"><title>${h.month} sisa: ${formatRupiah(bal)}</title></circle>` +
+      `<text x="${cx.toFixed(1)}" y="${balY - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="#0a5e5d">${formatShort(bal)}</text>` +
+      `<text x="${cx.toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="12" fill="#5b6b78">${h.month}</text>`;
+  }).join("");
+  const legend = `<div class="trend-legend"><span><i class="swatch" style="background:#0f2a43"></i>Pemasukan</span>` +
+    `<span><i class="swatch" style="background:#c96a4a"></i>Pengeluaran</span>` +
+    `<span><i class="swatch line" style="background:#0e7c7b"></i>Sisa (garis)</span></div>`;
+  return `${legend}<div class="chart-wrap"><svg width="100%" viewBox="0 0 ${width} ${height}" role="img" aria-label="Tren pemasukan, pengeluaran, dan sisa uang Juni sampai November 2026">` +
+    `<line x1="0" y1="${baseY}" x2="${width}" y2="${baseY}" stroke="#d3dee4" stroke-width="1"></line>` +
+    `${bars}<path d="${linePoints}" fill="none" stroke="#0e7c7b" stroke-width="2.5"></path></svg></div>`;
+}
+
 // Donut chart of spending by category, with a legend listing each share.
 export function spendingDonutChart(spent) {
   const entries = CATEGORIES
@@ -59,6 +101,22 @@ export function budgetBarsHtml(budgets, spent) {
       `<div class="budget-meta"><span>${pct}% terpakai</span><span>${status}</span></div></div>`;
   }).join("");
   return rows;
+}
+
+// Stacked 50/30/20 bar: one horizontal bar split by actual needs/wants/savings,
+// with target vs actual figures under it. The gap is visible at a glance.
+export function allocationChart(rows, income) {
+  const total = rows.reduce((sum, r) => sum + r.actual, 0) || 1;
+  const colors = { "Kebutuhan": "#0f2a43", "Keinginan": "#e8a13a", "Tabungan": "#0e7c7b" };
+  const segments = rows.map((r) => {
+    const width = Math.max(0, (r.actual / total) * 100);
+    return `<div class="alloc-seg" style="width:${width.toFixed(1)}%;background:${colors[r.label]}" title="${r.label}: ${formatRupiah(r.actual)}"></div>`;
+  }).join("");
+  const legend = rows.map((r) => {
+    const pct = Math.round((r.actual / (income || 1)) * 100);
+    return `<li><span><span class="dot" style="background:${colors[r.label]}"></span>${r.label} — target ${r.targetPct}% (${formatRupiah(r.target)})</span><strong>${pct}% · ${formatRupiah(r.actual)}</strong></li>`;
+  }).join("");
+  return `<div class="alloc-stack" role="img" aria-label="Pembagian pemasukan: kebutuhan, keinginan, tabungan">${segments}</div><ul class="donut-legend">${legend}</ul>`;
 }
 
 // A compact weekly spending bar chart (plain SVG rectangles, one bar per week).

@@ -66,7 +66,82 @@ export const SEED_GOALS = [
   { id: "goal-3", name: "Laptop untuk Anak", target: 5000000, saved: 1100000, note: "Untuk belajar daring dan tugas sekolah." }
 ];
 
+// Six-month history (June–November 2026). November matches the live seed
+// transactions exactly; earlier months are the household's own recorded figures.
+// The story it tells: expenses drifted down while income stayed flat, so the
+// monthly surplus grew from Rp 3.400.000 in June to Rp 4.175.000 in November.
+export const SEED_HISTORY = [
+  { month: "Jun 2026", income: 12500000, expenses: 9100000 },
+  { month: "Jul 2026", income: 12500000, expenses: 8750000 },
+  { month: "Agu 2026", income: 13200000, expenses: 9400000 },
+  { month: "Sep 2026", income: 12500000, expenses: 8900000 },
+  { month: "Okt 2026", income: 12500000, expenses: 8600000 },
+  { month: "Nov 2026", income: 12500000, expenses: 8325000 }
+];
+
+// Recurring bills for November 2026. A bill is "paid" when a matching expense
+// is recorded in the transactions above; the last two are still due before the
+// month ends, so the dashboard can show what is left after paying everything.
+export const SEED_BILLS = [
+  { id: "bill-1", name: "Sewa rumah", amount: 3000000, due: "2026-11-01", status: "paid" },
+  { id: "bill-2", name: "SPP sekolah anak", amount: 1500000, due: "2026-11-05", status: "paid" },
+  { id: "bill-3", name: "Listrik PLN", amount: 385000, due: "2026-11-08", status: "paid" },
+  { id: "bill-4", name: "Air PDAM", amount: 165000, due: "2026-11-20", status: "paid" },
+  { id: "bill-5", name: "Internet rumah", amount: 350000, due: "2026-11-28", status: "due" },
+  { id: "bill-6", name: "Iuran RT + sampah", amount: 75000, due: "2026-11-30", status: "due" }
+];
+
 const STORAGE_KEY = "frost-budget-v1";
+
+// Monthly savings plan: the whole November surplus (Rp 4.175.000) is split across
+// the three goals, so every goal has a fixed monthly setoran and a finish date.
+export const MONTHLY_PLAN = [
+  { goalId: "goal-1", monthly: 2500000 },
+  { goalId: "goal-2", monthly: 1000000 },
+  { goalId: "goal-3", monthly: 675000 }
+];
+
+const MONTH_NAMES_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+export function monthlySetoran(goalId) {
+  const plan = MONTHLY_PLAN.find((p) => p.goalId === goalId);
+  return plan ? plan.monthly : 0;
+}
+
+// Months left and projected finish month for a goal at its planned setoran.
+// Counts forward from November 2026, so Dana Darurat lands in Februari 2027.
+export function goalProjection(goal) {
+  const monthly = monthlySetoran(goal.id);
+  const remaining = Math.max(0, goal.target - goal.saved);
+  if (monthly <= 0) return { months: null, finish: "—" };
+  const months = Math.ceil(remaining / monthly);
+  const finish = new Date(2026, 10 + months, 1);
+  return { months, finish: MONTH_NAMES_ID[finish.getMonth()] + " " + finish.getFullYear() };
+}
+
+// 50/30/20 rule, actual vs target. Needs are the six must-pay categories,
+// wants are eating out + entertainment, savings is the month's balance.
+export const NEED_CATEGORIES = ["sewa", "belanja", "transport", "listrik", "sekolah", "kesehatan"];
+export const WANT_CATEGORIES = ["makan", "hiburan"];
+
+export function allocationBreakdown(state) {
+  const totals = monthTotals(state);
+  const spent = spentByCategory(state);
+  const needs = NEED_CATEGORIES.reduce((sum, id) => sum + (spent[id] || 0), 0);
+  const wants = WANT_CATEGORIES.reduce((sum, id) => sum + (spent[id] || 0), 0);
+  const savings = totals.balance;
+  return [
+    { label: "Kebutuhan", targetPct: 50, target: Math.round(totals.income * 0.5), actual: needs },
+    { label: "Keinginan", targetPct: 30, target: Math.round(totals.income * 0.3), actual: wants },
+    { label: "Tabungan", targetPct: 20, target: Math.round(totals.income * 0.2), actual: savings }
+  ];
+}
+
+// Total of bills still due this month, and what is left after paying them all.
+export function unpaidBillsTotal() {
+  return SEED_BILLS.filter((b) => b.status !== "paid").reduce((sum, b) => sum + b.amount, 0);
+}
 
 function seedState() {
   return {

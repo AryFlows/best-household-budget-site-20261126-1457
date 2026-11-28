@@ -65,8 +65,8 @@ body {
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  margin: 16px 0;
+  gap: 12px;
+  margin: 12px 0;
 }
 .stat {
   background: var(--card);
@@ -84,13 +84,13 @@ body {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 18px 20px;
-  margin: 16px 0;
+  padding: 16px 18px;
+  margin: 12px 0;
 }
 .card h2 { font-size: 19px; margin: 0 0 4px; color: var(--navy); }
 .card h3 { font-size: 16px; margin: 0 0 8px; color: var(--navy); }
 .card .hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
-.two-col { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: start; }
+.two-col { display: grid; grid-template-columns: 1.15fr .85fr; gap: 12px; align-items: start; }
 .bar-track {
   height: 12px;
   background: #e6edf0;
@@ -183,3 +183,16 @@ body {
   .stat .value { font-size: 19px; }
   .stat .label { font-size: 12px; }
 }
+
+/* v2: trend legend, bill pills, allocation bar, goal plan lines. */
+.trend-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.trend-legend .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.trend-legend .swatch.line { height: 3px; border-radius: 2px; vertical-align: 3px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+.pill-paid { background: #e2f3e8; color: var(--good); }
+.pill-due { background: var(--amber-soft); color: #8a5a12; }
+.bill-summary { font-size: 14px; margin: 10px 0 0; }
+.alloc-stack { display: flex; height: 22px; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+.alloc-seg { height: 100%; }
+.goal .plan { font-size: 14px; margin: 8px 0 0; color: var(--navy); }
+.goal .plan strong { color: var(--teal-dark); }
